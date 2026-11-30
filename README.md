@@ -2,7 +2,7 @@
 
 A Python dashboard for live scores, season records and moneyline odds, built to cover many sports. The NFL comes first, and NBA, MLB, NHL and college football follow on the same data layer.
 
-> **Status:** step 1 of 4. The project layout and data layer are in place and tested against live data. The dashboard UI comes next.
+> **Status:** step 2 of 4. The NFL dashboard is live: scores, standings and moneyline odds, refreshing on its own. More sports come next.
 
 ## Features
 
@@ -11,7 +11,17 @@ A Python dashboard for live scores, season records and moneyline odds, built to 
 | Live scores and game status | Yes | Data layer ready |
 | Season records and standings | Yes | Data layer ready |
 | Moneyline odds | Yes | Data layer ready |
-| Dashboard UI | Planned (step 2) | Planned (step 3) |
+| Dashboard UI | Yes | Planned (step 3) |
+
+## The dashboard
+
+Built with [Streamlit](https://streamlit.io), in a dark theme that is easy on the eyes.
+
+- **Scoreboard:** a card for every game, live games first. Scores, records, TV network and kickoff time in your time zone. Live games show down, distance, who has the ball and a red-zone flag. Upcoming games show the moneyline, spread, total and the win chance the line implies.
+- **Standings:** all eight divisions with record, point differential, home, away and division records and streak, plus a playoff picture with the current seven seeds in each conference.
+- **Odds:** every posted line for the week, plus next week's lines as soon as books post them. Win chance is shown with the bookmaker's margin (the vig) removed. With an Odds API key, a panel compares the best price across sportsbooks.
+- **Auto-refresh:** every 30 seconds, minute or 5 minutes, or off. Responses are cached so a refresh is quick and polite to ESPN.
+- **Any week:** pick any preseason, regular season or playoff week from the sidebar.
 
 ## Data sources
 
@@ -31,13 +41,19 @@ Sports-Dashboard/
 ├── src/sports_dashboard/
 │   ├── config.py          # settings and the supported leagues
 │   ├── models.py          # Game, TeamLine, Odds, Standing (shared by every sport)
+│   ├── dashboard.py       # the Streamlit app
+│   ├── formatting.py      # odds math, sorting and grouping (no Streamlit, easy to test)
 │   ├── cli.py             # terminal check that the sources answer
 │   └── sources/
 │       ├── espn.py        # scores, records, standings, DraftKings odds
 │       └── odds_api.py    # optional multi-book moneylines
 ├── tests/
 │   ├── fixtures/          # saved ESPN responses
-│   └── test_espn_parsing.py
+│   ├── test_espn_parsing.py
+│   ├── test_formatting.py
+│   └── test_dashboard.py  # renders the whole app against saved data
+├── .streamlit/config.toml # theme
+├── app.py                 # entry point: streamlit run app.py
 ├── .env.example
 └── pyproject.toml
 ```
@@ -53,10 +69,13 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
-# Optional: copy the env file and add an Odds API key
+# Optional: copy the env file to add an Odds API key or change the time zone
 cp .env.example .env
 
-# Check the data sources from the terminal
+# Start the dashboard (opens http://localhost:8501)
+streamlit run app.py
+
+# Or check the data sources from the terminal
 python -m sports_dashboard.cli
 python -m sports_dashboard.cli --league nba
 
@@ -68,7 +87,7 @@ ruff check .
 ## Roadmap
 
 1. ~~Project setup and data sources~~
-2. NFL dashboard: scoreboard, standings and odds views
+2. ~~NFL dashboard: scoreboard, standings and odds views~~
 3. More sports, caching and a fuller test suite
 4. Deploy to AWS with GitHub Actions CI/CD
 
